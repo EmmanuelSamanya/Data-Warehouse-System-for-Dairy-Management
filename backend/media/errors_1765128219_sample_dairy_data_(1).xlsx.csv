@@ -1,0 +1,4 @@
+"userid","farmer_name","operator_email","role","uid","error_reason"
+1,"Admin John","admin@example.com","Admin","UID123","Invalid or missing date; Invalid or missing quantity; Missing quality_grade"
+2,"Operator Mary","mary@example.com","Operator","UID124","Invalid or missing date; Invalid or missing quantity; Missing quality_grade"
+3,"Manager Paul","paul@example.com","Manager","UID125","Invalid or missing date; Invalid or missing quantity; Missing quality_grade"

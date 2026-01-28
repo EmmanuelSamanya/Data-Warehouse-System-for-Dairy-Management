@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    {% load static %}
+    <meta charset="utf-8">
+    <title>Data Warehouse for Dairy Management — Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+      :root{ --primary: #0d6efd; --accent: #6f42c1; --success: #198754; --muted:#6c757d; --card:#ffffff }
+      *{ box-sizing:border-box }
+      html,body{ margin:0; padding:0 }
+      body{ font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: linear-gradient(135deg, #f5f8ff 0%, #f0f4ff 50%, #eaf2ff 100%); color:#1a202c; min-height:100vh }
+      .nav-bar{ background: linear-gradient(135deg, #0d6efd 0%, #6f42c1 100%); box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+      .navbar-brand{ font-weight:700; color:#fff; letter-spacing:0.5px; font-size:1.1rem }
+      .card{ border-radius:1.2rem; box-shadow:0 12px 32px rgba(15,23,42,0.08); border:1px solid rgba(255,255,255,0.5); overflow:hidden; transition: all 0.3s ease }
+      .card:hover{ box-shadow:0 20px 48px rgba(15,23,42,0.12); transform:translateY(-4px) }
+      .btn-outline-light{ border:1.5px solid rgba(255,255,255,0.3); transition: all 0.3s ease }
+      .btn-outline-light:hover{ background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.5); transform:translateY(-2px) }
+      .stat-card{ position:relative; overflow:hidden }
+      .stat-card::before{ content:''; position:absolute; top:0; right:-50%; width:200%; height:100%; background:linear-gradient(135deg, rgba(255,255,255,0), rgba(255,255,255,0.1)); }
+      .stat-icon{ width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border-radius:50%; box-shadow:0 8px 16px rgba(15,23,42,0.06) }
+      .stat-card h3{ color:var(--primary); font-weight:700 }
+      .stat-card .text-muted{ font-size:.95rem; font-weight:500; letter-spacing:0.3px }
+      .header-title{ font-weight:700; color:#0f1720; font-size:2rem; margin-bottom:.5rem }
+      .header-subtitle{ color:var(--muted); font-size:.95rem }
+      footer{ color:var(--muted); padding:2rem 0; border-top:1px solid rgba(15,23,42,0.05) }
+      @keyframes slideIn { from{ opacity:0; transform:translateY(20px) } to{ opacity:1; transform:translateY(0) } }
+      .container > * { animation: slideIn 0.5s ease forwards }
+      .container > *:nth-child(2) { animation-delay:0.1s }
+      .container > *:nth-child(3) { animation-delay:0.2s }
+      .col-md-4 { animation: slideIn 0.5s ease forwards }
+      .col-md-4:nth-child(1) { animation-delay:0.1s }
+      .col-md-4:nth-child(2) { animation-delay:0.2s }
+      .col-md-4:nth-child(3) { animation-delay:0.3s }
+      @media (max-width:576px){ .header-title{ font-size:1.5rem } .stat-icon{ width:50px; height:50px; font-size:1.2rem } }
+    </style>
+  </head>
+  <body class="app-bg">
+    <nav class="navbar navbar-expand-lg nav-bar py-3">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div class="navbar-brand">Dairy Data Warehouse</div>
+        <div>
+          <a href="{% url 'upload' %}" class="btn btn-outline-light"><i class="bi bi-cloud-upload-fill me-2"></i>Upload Data</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <div class="mb-5">
+        <h1 class="header-title">Dashboard</h1>
+        <p class="header-subtitle">Real-time overview of your dairy warehouse data</p>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="card shadow-sm p-4 stat-card h-100">
+            <div class="d-flex align-items-center">
+              <div class="me-3 stat-icon bg-primary text-white"><i class="bi bi-people-fill"></i></div>
+              <div class="flex-grow-1">
+                <div class="text-muted">Total Farmers</div>
+                <h3 class="mb-0">{{ total_farmers }}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm p-4 stat-card h-100">
+            <div class="d-flex align-items-center">
+              <div class="me-3 stat-icon bg-success text-white"><i class="bi bi-calendar-check-fill"></i></div>
+              <div class="flex-grow-1">
+                <div class="text-muted">Total Deliveries</div>
+                <h3 class="mb-0">{{ total_deliveries }}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm p-4 stat-card h-100">
+            <div class="d-flex align-items-center">
+              <div class="me-3 stat-icon bg-warning text-white"><i class="bi bi-currency-dollar"></i></div>
+              <div class="flex-grow-1">
+                <div class="text-muted">Total Amount</div>
+                <h3 class="mb-0">{{ total_amount }}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card shadow-sm p-4">
+            <h5 class="mb-3">Quick Stats</h5>
+            <p class="text-muted mb-0">Your dairy management system is syncing data across staging and warehouse tables. Use the <strong>Upload Data</strong> button above to add new files (CSV, XLSX, or JSON with multiple sheets).</p>
+            <div class="mt-3 d-flex gap-2">
+              <span class="badge bg-light text-primary">Staging Synced</span>
+              <span class="badge bg-light text-success">Warehouse Updated</span>
+              <span class="badge bg-light text-dark">All Systems Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center py-4 small text-muted">
+      © {{ now|date:"Y" }} Data Warehouse for Dairy Management. All rights reserved.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

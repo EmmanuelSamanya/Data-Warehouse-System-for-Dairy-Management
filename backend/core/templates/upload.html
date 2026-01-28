@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Data Warehouse for Dairy Management — Upload</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+      :root{ --primary: #2563eb; --accent: #7c3aed; --success: #059669; --danger: #dc2626; --muted:#6b7280; --card:#ffffff }
+      *{ box-sizing:border-box }
+      html,body{ margin:0; padding:0 }
+      body{ 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 50%, #fce7f3 100%);
+        color:#1f2937;
+        min-height:100vh;
+        overflow-x:hidden
+      }
+      .nav-bar{ 
+        background: linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #c026d3 100%);
+        box-shadow: 0 20px 60px rgba(37, 99, 235, 0.2);
+        position:sticky;
+        top:0;
+        z-index:100;
+      }
+      .navbar-brand{ 
+        font-weight:800;
+        color:#fff;
+        letter-spacing:1px;
+        font-size:1.3rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1)
+      }
+      .nav-subtitle{ color:rgba(255,255,255,0.85); font-size:.9rem; font-weight:500 }
+      .page-header{ margin-bottom:3rem }
+      .page-title{ 
+        font-size:3.5rem;
+        font-weight:900;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom:.5rem
+      }
+      .page-subtitle{ font-size:1.1rem; color:#6b7280; font-weight:500; line-height:1.6 }
+      .card{ 
+        border-radius:1.5rem;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+        border:1px solid rgba(255,255,255,0.7);
+        overflow:hidden;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        backdrop-filter: blur(10px)
+      }
+      .card:hover{ 
+        box-shadow: 0 30px 80px rgba(37, 99, 235, 0.12);
+        transform: translateY(-8px);
+        border-color: rgba(255,255,255,0.9)
+      }
+      .upload-area{ 
+        border-radius:1.5rem;
+        padding:3rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(240,249,255,0.95));
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:2.5rem;
+        border:2.5px dashed rgba(37, 99, 235, 0.25);
+        transition: all 0.4s ease;
+        position:relative;
+        overflow:hidden
+      }
+      .upload-area::before{ content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition:left 0.5s; pointer-events:none }
+      .upload-area:hover::before{ left:100% }
+      .upload-area:hover{ 
+        border-color:rgba(37, 99, 235, 0.4);
+        background: linear-gradient(135deg, rgba(255,255,255,1), rgba(240,249,255,0.98));
+        box-shadow: 0 10px 40px rgba(37, 99, 235, 0.08)
+      }
+      .upload-area.dragover{ 
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.08));
+        box-shadow: 0 30px 80px rgba(37, 99, 235, 0.15);
+        border-color:rgba(37, 99, 235, 0.6);
+        transform: scale(1.02)
+      }
+      .upload-icon{ font-size:3.5rem; color:var(--primary); opacity:0.8; margin-bottom:1rem }
+      .upload-text{ font-size:1.3rem; font-weight:700; color:#1f2937; margin-bottom:.5rem }
+      .upload-hint{ font-size:.95rem; color:#6b7280; line-height:1.6 }
+      .file-preview{ min-width:250px; text-align:center }
+      .file-input-wrapper{ position:relative; overflow:hidden }
+      .file-input-wrapper input{ opacity:0; position:absolute; pointer-events:none }
+      .file-input-btn{ 
+        display:inline-block;
+        padding:0.75rem 1.5rem;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color:#fff;
+        border-radius:0.8rem;
+        font-weight:600;
+        cursor:pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3)
+      }
+      .file-input-btn:hover{ transform: translateY(-2px); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4) }
+      .btn-primary{ 
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        border:0;
+        box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+        font-weight:700;
+        transition: all 0.4s ease;
+        color:#fff;
+        padding:.85rem 2rem;
+        font-size:1rem
+      }
+      .btn-primary:hover{ 
+        box-shadow: 0 20px 48px rgba(37, 99, 235, 0.4);
+        transform: translateY(-4px);
+        background: linear-gradient(135deg, #1e40af, #6d28d9)
+      }
+      .btn-outline-secondary{ 
+        transition: all 0.3s ease;
+        font-weight:600;
+        border:2px solid #e5e7eb
+      }
+      .btn-outline-secondary:hover{ 
+        transform: translateY(-2px);
+        background:#f3f4f6;
+        border-color:var(--primary)
+      }
+      .stat-badge{ 
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.08));
+        color:var(--primary);
+        padding:.65rem 1rem;
+        border-radius:999px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+        font-weight:600;
+        border:1px solid rgba(37, 99, 235, 0.15)
+      }
+      .note{ font-size:1rem; color:#6b7280; line-height:1.7; font-weight:500 }
+      .small-code{ 
+        background: linear-gradient(135deg, #f0f9ff, #e0e7ff);
+        padding:.45rem .7rem;
+        border-radius:.5rem;
+        font-family:"Courier New", monospace;
+        font-size:.9rem;
+        color:#2563eb;
+        font-weight:600;
+        border:1px solid rgba(37, 99, 235, 0.15)
+      }
+      footer{ color:#9ca3af; padding:2.5rem 0; border-top:1px solid rgba(0,0,0,0.05); font-weight:500 }
+      .hint{ font-size:.95rem; color:#4b5563; line-height:1.7; font-weight:500 }
+      .muted{ color:var(--muted) }
+      .info-panel{ 
+        background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(240,249,255,0.95));
+        border-radius:1.5rem;
+        padding:2rem;
+        border:1px solid rgba(37, 99, 235, 0.1);
+        transition: all 0.4s ease;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03)
+      }
+      .info-panel:hover{ 
+        border-color:rgba(37, 99, 235, 0.2);
+        box-shadow: 0 12px 40px rgba(37, 99, 235, 0.08);
+        transform: translateY(-4px)
+      }
+      .info-panel h5{ 
+        color:#1f2937;
+        font-weight:800;
+        margin-bottom:1rem;
+        font-size:1.2rem
+      }
+      .info-panel ul, .info-panel ol{ color:#4b5563; font-weight:500; line-height:1.8 }
+      .info-panel li{ margin-bottom:.6rem }
+      .form-label{ 
+        font-weight:700;
+        color:#1f2937;
+        margin-bottom:.7rem;
+        text-transform:uppercase;
+        font-size:.9rem;
+        letter-spacing:0.5px
+      }
+      .form-control{ 
+        border-radius:1rem;
+        border:2px solid #e5e7eb;
+        transition: all 0.3s ease;
+        padding:1rem;
+        font-weight:500;
+        background: rgba(255,255,255,0.9)
+      }
+      .form-control:focus{ 
+        border-color:var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        background:#ffffff
+      }
+      .form-control-lg{ padding:1.1rem }
+      @keyframes slideDown { from{ opacity:0; transform:translateY(-20px) } to{ opacity:1; transform:translateY(0) } }
+      @keyframes fadeIn { from{ opacity:0; transform:translateY(20px) } to{ opacity:1; transform:translateY(0) } }
+      .page-header { animation: slideDown 0.6s ease }
+      .card { animation: fadeIn 0.7s ease; animation-fill-mode:both }
+      .card:nth-of-type(1) { animation-delay:0.1s }
+      .card:nth-of-type(2) { animation-delay:0.2s }
+      .card:nth-of-type(3) { animation-delay:0.3s }
+      @media (max-width:768px){ 
+        .page-title{ font-size:2.5rem }
+        .navbar-brand{ font-size:1.1rem }
+        .upload-area{ flex-direction:column; gap:1.5rem; padding:2rem }
+        .file-preview{ text-align:center; min-width:auto }
+        .upload-icon{ font-size:2.5rem }
+      }
+    </style>
+  </head>
+  <body class="app-bg">
+    <nav class="navbar navbar-expand-lg nav-bar py-4">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div>
+          <div class="navbar-brand"><i class="bi bi-cloud-upload-fill me-2"></i>Dairy Data Warehouse</div>
+          <div class="nav-subtitle">Upload & Manage Your Data</div>
+        </div>
+        <div>
+          <a href="#help" class="btn btn-outline-light btn-sm me-2" style="opacity:.9"><i class="bi bi-question-circle me-1"></i>Help</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-file-upload me-3"></i>Upload Your Data</h1>
+        <p class="page-subtitle">Support for CSV, XLSX, and multi-sheet JSON files. Your data automatically syncs to staging and warehouse tables.</p>
+      </div>
+
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-dismissible fade show my-4 shadow-sm {% if msg.tags %}alert-{{ msg.tags }}{% else %}alert-info{% endif %}" role="alert" style="border-radius:1rem; border:none">
+            <i class="bi bi-{% if msg.tags == 'success' %}check-circle-fill{% elif msg.tags == 'error' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>{{ msg|safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="card shadow-sm mb-5">
+        <div class="card-body p-4 p-lg-5">
+          <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <label for="source" class="form-label"><i class="bi bi-tag-fill me-2"></i>Source (Optional)</label>
+                <input id="source" name="source" class="form-control form-control-lg" placeholder="e.g. morning_collection, market_data, field_A">
+
+                <label class="form-label mt-4"><i class="bi bi-file-earmark me-2"></i>Select File</label>
+                <div id="dropArea" class="upload-area" tabindex="0">
+                  <div>
+                    <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                    <div class="upload-text">Drag & drop your file</div>
+                    <div class="upload-hint">or click below to browse. Supports <strong>CSV</strong>, <strong>XLSX</strong>, <strong>XLS</strong>, and <strong>JSON</strong></div>
+                  </div>
+                  <div class="file-preview">
+                    <div id="file-info" class="muted" style="font-weight:600; min-height:2.5rem; display:flex; align-items:center; justify-content:center">📁 No file</div>
+                    <div class="mt-3">
+                      <label class="file-input-btn">
+                        <i class="bi bi-folder-open me-2"></i>Browse Files
+                        <input id="fileInput" type="file" name="file" required>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-text mt-3" style="font-size:.95rem; color:#6b7280; font-weight:500">
+                  Example headers: <span class="small-code">farmer_name</span> <span class="small-code">phone</span> <span class="small-code">date</span> <span class="small-code">quantity</span> <span class="small-code">quality_grade</span> <span class="small-code">amount</span>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="info-panel h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <h5><i class="bi bi-lightbulb-fill me-2" style="color:var(--primary)"></i>Upload Guide</h5>
+                    <ul class="muted mb-0" style="list-style:none; padding:0">
+                      <li><i class="bi bi-check-circle-fill me-2" style="color:var(--success)"></i>Headers must match: <code style="background:#f0f9ff; padding:0.2rem 0.4rem; border-radius:0.3rem; font-weight:700">User, Farmer, Delivery, Payment</code></li>
+                      <li><i class="bi bi-check-circle-fill me-2" style="color:var(--success)"></i>Use ISO dates: <code style="background:#f0f9ff; padding:0.2rem 0.4rem; border-radius:0.3rem; font-weight:700">YYYY-MM-DD</code></li>
+                      <li><i class="bi bi-check-circle-fill me-2" style="color:var(--success)"></i>Phone with country code: <code style="background:#f0f9ff; padding:0.2rem 0.4rem; border-radius:0.3rem; font-weight:700">+254700000000</code></li>
+                      <li><i class="bi bi-check-circle-fill me-2" style="color:var(--success)"></i>Operator matched by email, then name</li>
+                    </ul>
+                    <h6 class="mt-3 mb-2" style="font-weight:700"><i class="bi bi-lightning-fill me-2" style="color:#fbbf24"></i>Quick Actions</h6>
+                    <div class="d-flex gap-2">
+                      <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-counterclockwise me-1"></i>Clear</button>
+                      <button type="submit" class="btn btn-primary btn-sm" id="submitBtn"><i class="bi bi-cloud-arrow-up me-1"></i>Upload Now</button>
+                    </div>
+                  </div>
+                  <div class="mt-3 p-3 bg-gradient" style="background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.08)); border-radius:0.8rem; border-left:4px solid var(--primary)">
+                    <div class="text-muted small" style="font-weight:600">💡 Tip: After upload, check messages for success/rejection info. Download error CSVs to fix rejected rows.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-gear-fill me-2" style="color:var(--primary)"></i>Data Processing</h5>
+              <ul class="small mb-0" style="color:#6b7280; font-weight:500; line-height:1.8">
+                <li><strong>Multi-Sheet Support:</strong> Upload files with User, Farmer, Delivery, and Payment sheets in one file.</li>
+                <li><strong>Auto Validation:</strong> Rows are validated and rejected rows are saved to CSV for review.</li>
+                <li><strong>Smart Matching:</strong> Operators matched by email first, then by name with fallback.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-shield-check me-2" style="color:var(--success)"></i>Data Integrity</h5>
+              <ul class="small mb-0" style="color:#6b7280; font-weight:500; line-height:1.8">
+                <li><strong>Staging Sync:</strong> All uploads recorded in staging_raw for audit trail.</li>
+                <li><strong>Warehouse Sync:</strong> Clean data automatically populates warehouse dimensions.</li>
+                <li><strong>Zero Data Loss:</strong> Rejected rows saved; operational tables updated atomically.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center py-5 small text-muted">
+      <div class="mb-2">© {{ now|date:"Y" }} <strong>Data Warehouse for Dairy Management</strong>. All rights reserved.</div>
+      <div style="font-size:.85rem; color:#d1d5db">Designed for seamless dairy data integration and business intelligence.</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function(){
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('file-info');
+        const clearBtn = document.getElementById('clearBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function humanSize(bytes){ if(!bytes) return ''; const units=['B','KB','MB','GB']; let i=0; while(bytes>=1024 && i<units.length-1){ bytes/=1024; i++; } return bytes.toFixed(1)+' '+units[i]; }
+
+        ['dragenter','dragover'].forEach(ev=> dropArea.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); dropArea.classList.add('dragover'); }));
+        ['dragleave','drop'].forEach(ev=> dropArea.addEventListener(ev, e=>{ if(ev==='drop') handleDrop(e); e.preventDefault(); e.stopPropagation(); dropArea.classList.remove('dragover'); }));
+
+        function handleDrop(e){ const dt = e.dataTransfer; if(!dt) return; const files = dt.files; if(files && files.length) setFile(files[0]); }
+
+        fileInput.addEventListener('change', function(e){ if(this.files && this.files[0]) setFile(this.files[0]); });
+
+        function setFile(file){ 
+          const allowed = /\.(csv|xlsx|xls|json)$/i; 
+          if(!allowed.test(file.name)){ 
+            fileInfo.innerHTML = '<i class="bi bi-exclamation-circle me-2" style="color:#dc2626"></i><span style="color:#dc2626; font-weight:700">Unsupported file type</span>'; 
+            fileInput.value=''; 
+            return; 
+          } 
+          const size = humanSize(file.size);
+          fileInfo.innerHTML = `<div style="text-align:center"><i class="bi bi-file-earmark-check" style="color:var(--success); font-size:1.8rem; display:block; margin-bottom:0.5rem"></i><strong style="color:#059669">${file.name}</strong><br/><span style="color:#6b7280; font-size:.9rem">${size}</span></div>`;
+        }
+
+        clearBtn && clearBtn.addEventListener('click', function(){ fileInput.value=''; fileInfo.innerHTML='📁 No file'; });
+
+        uploadForm.addEventListener('submit', function(){ 
+          submitBtn.disabled = true; 
+          submitBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i>Uploading...'; 
+        });
+      })();
+    </script>
+  </body>
+</html>

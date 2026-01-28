@@ -1,0 +1,38 @@
+:root{
+  --primary: #0d6efd; /* bootstrap primary */
+  --accent: #6f42c1;
+  --muted: #6c757d;
+  --bg: #f6f9fc;
+  --card: #ffffff;
+}
+
+body.app-bg{
+  background: linear-gradient(180deg,#f8fbff 0%, #f6f9fc 100%);
+  min-height:100vh;
+  color: #212529;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+.nav-gradient{
+  background: linear-gradient(90deg, rgba(13,110,253,1) 0%, rgba(111,66,193,1) 100%);
+}
+
+.card{ border-radius: .75rem; }
+.stat-card{ border-left: 6px solid rgba(0,0,0,0.03); }
+.stat-icon{ width:52px; height:52px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; }
+
+.code-box{
+  background: #f8f9fa;
+  border-radius: .5rem;
+  padding: .5rem .75rem;
+  font-family: Menlo, Monaco, monospace;
+  font-size: .9rem;
+}
+
+footer{ color: var(--muted); }
+
+.alert{ border-radius: .5rem; }
+
+@media (max-width: 576px){
+  .navbar .btn{ padding: .35rem .6rem; font-size: .9rem }
+}
